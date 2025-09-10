@@ -1,15 +1,22 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/HelloWorld.vue'
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 
-const name = ref('Unknown')
+const name = ref('You did it!')
 
 const getName = async () => {
-  const res = await fetch('/api/')
-  const data = await res.json()
-  name.value = data.name
+  try {
+    const res = await fetch('/api/hello')
+    if (!res.ok) return
+    const data = await res.json()
+    if (data?.name) name.value = data.name
+  } catch {}
 }
+
+onMounted(() => {
+  getName()
+})
 </script>
 
 <template>
@@ -17,7 +24,7 @@ const getName = async () => {
     <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
 
     <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+      <HelloWorld :msg="name" />
       <button class="green" @click="getName" aria-label="get name">
         Name from API is: {{ name }}
       </button>

@@ -1,12 +1,15 @@
-export default {
-	fetch(request) {
-		const url = new URL(request.url);
+import {Hono} from 'hono'
 
-		if (url.pathname.startsWith("/api/")) {
-			return Response.json({
-				name: "Cloudflare",
-			});
-		}
-		return new Response(null, { status: 404 });
-	},
-} satisfies ExportedHandler<Env>;
+type Env = {
+	MY_VARIABLE: string
+}
+
+const app = new Hono<{ Bindings: Env }>()
+
+// 仅处理 /api/*，与 assets.run_worker_first 配置匹配
+app.get('/api/hello', c => c.json({ name: 'Cloudflare' }))
+app.get('/api/env', c => c.json({ value: c.env.MY_VARIABLE ?? 'N/A' }))
+
+export default {
+	fetch: (request, env, ctx) => app.fetch(request, env, ctx),
+} satisfies ExportedHandler<Env>
